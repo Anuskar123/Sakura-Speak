@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SakuraSpeak | Learn Japanese Vocabulary</title>
+
+    <!-- Google Fonts for Japanese Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@300;400;500;700&family=Noto+Serif+JP:wght@400;600;700&display=swap"
+        rel="stylesheet">
+
+    <link rel="stylesheet" href="style.css">
+
+    <!-- Favicon (using emoji for now) -->
+    <link rel="icon"
+        href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🌸</text></svg>">
+</head>
+
+<body>
+    <div class="container">
+        <header>
+            <div class="logo">
+                <span>🌸</span> SakuraSpeak
+            </div>
+            <nav>
+                <ul>
+                    <li><a href="#" onclick="app.navigate('home')">Home</a></li>
+                    <li>
+                        <a href="#" onclick="app.navigate('dashboard')">Practice
+                            <span id="review-badge"
+                                style="display:none; background:var(--accent-color); color:white; font-size:0.7rem; padding:0.1rem 0.4rem; border-radius:10px; margin-left:5px; vertical-align:middle;">0</span>
+                        </a>
+                    </li>
+                    <li><a href="#" onclick="app.navigate('grammar')">Grammar</a></li>
+                    <li><a href="#" onclick="app.navigate('dictionary')">Dictionary</a></li>
+                </ul>
+            </nav>
+        </header>
+
+        <main id="app-content">
+            <!-- Hero Section -->
+            <section id="home-view">
+                <div class="hero">
+                    <h1>Master Japanese Vocabulary <br> One Card at a Time</h1>
+                    <p>A minimalist, zen-focused platform to build your vocabulary efficiently. Start your journey to
+                        fluency today.</p>
+                    <button class="btn btn-primary" onclick="app.navigate('dashboard')">Start Learning</button>
+                    <button class="btn btn-secondary">Explore Features</button>
+                </div>
+
+                <div class="glass-panel" style="margin-top: 3rem; text-align: center;">
+                    <h2>Why SakuraSpeak?</h2>
+                    <div class="category-grid">
+                        <div class="feature-item">
+                            <h3>Spaced Repetition</h3>
+                            <p>Smart algorithms to help you review at the perfect time.</p>
+                        </div>
+                        <div class="feature-item">
+                            <h3>Focused Design</h3>
+                            <p>No distractions. Just you and the language.</p>
+                        </div>
+                        <div class="feature-item">
+                            <h3>JLPT Aligned</h3>
+                            <p>Curated lists for N5 through N1 levels.</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Dashboard / Selection View -->
+            <section id="dashboard-view" class="hidden">
+                <h2>Choose a Category</h2>
+                <div class="category-grid" id="category-list">
+                    <!-- Categories will be injected here via JS -->
+                </div>
+            </section>
+
+            <!-- Flashcard View -->
+            <section id="flashcard-view" class="hidden">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                    <button class="btn btn-secondary" onclick="app.navigate('dashboard')">← Back</button>
+                    <h3 id="current-category-title">Category Name</h3>
+                    <span id="flashcard-counter">1 / 10</span>
+                </div>
+
+                <div class="flashcard-container">
+                    <div class="flashcard glass-panel" onclick="app.flipCard()">
+                        <div class="flashcard-face flashcard-front">
+                            <div class="kanji-text" id="fc-kanji">日</div>
+                            <div class="kana-text" id="fc-kana">ひ</div>
+                        </div>
+                        <div class="flashcard-face flashcard-back">
+                            <div class="english-text" id="fc-english">Sun / Day</div>
+                            <div class="romaji-text" id="fc-romaji">hi</div>
+                            <div id="fc-details"
+                                style="margin-top:1rem; border-top:1px solid rgba(255,255,255,0.3); padding-top:0.5rem; width:80%;">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="controls">
+                    <button class="btn btn-secondary" style="background:#ff7675; color:white; border:none;"
+                        onclick="event.stopPropagation(); app.markSRS(false)">Forgot</button>
+                    <button class="btn btn-secondary" onclick="app.prevCard()">←</button>
+                    <button class="btn btn-primary" onclick="app.flipCard()">Flip</button>
+                    <button class="btn btn-secondary" onclick="app.nextCard()">→</button>
+                    <button class="btn btn-secondary" style="background:#00b894; color:white; border:none;"
+                        onclick="event.stopPropagation(); app.markSRS(true)">Remembered</button>
+                </div>
+
+                <div style="text-align: center; margin-top: 2rem;">
+                    <button class="btn btn-secondary" onclick="app.startQuizFromCategory()">Switch to Quiz Mode</button>
+                </div>
+            </section>
+
+            <!-- Quiz View -->
+            <section id="quiz-view" class="hidden">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+                    <button class="btn btn-secondary" onclick="app.navigate('dashboard')">Quit Quiz</button>
+                    <div>Score: <span id="quiz-score">0</span></div>
+                </div>
+
+                <div class="quiz-container glass-panel">
+                    <div class="question-area">
+                        <div class="question-text" id="quiz-question">学生</div>
+                        <p>Select the correct meaning:</p>
+                    </div>
+
+                    <div class="options-grid" id="quiz-options">
+                        <!-- Options injected via JS -->
+                    </div>
+                </div>
+            </section>
+
+            <!-- Grammar View -->
+            <section id="grammar-view" class="hidden">
+                <div style="margin-bottom: 2rem;">
+                    <h2>Grammar Library (Bunpro Style)</h2>
+                    <p style="color:var(--text-secondary);">Master japanese sentence structures.</p>
+                </div>
+                <div id="grammar-list">
+                    <!-- Grammar Cards Injected Here -->
+                </div>
+            </section>
+
+            <!-- Dictionary View -->
+            <section id="dictionary-view" class="hidden">
+                <div style="margin-bottom: 2rem;">
+                    <h2>Vocabulary Dictionary</h2>
+                    <input type="text" id="dict-search" placeholder="Search English, Romaji, or Kanji..."
+                        style="width: 100%; padding: 1rem; border-radius: 12px; border: 1px solid #ccc; margin-top: 1rem;">
+                </div>
+
+                <div class="glass-panel" style="padding: 0; overflow: hidden;">
+                    <table style="width: 100%; border-collapse: collapse;">
+                        <thead style="background: rgba(0,0,0,0.05); border-bottom: 2px solid rgba(0,0,0,0.1);">
+                            <tr>
+                                <th style="padding: 1rem; text-align: left;">Kanji</th>
+                                <th style="padding: 1rem; text-align: left;">Kana</th>
+                                <th style="padding: 1rem; text-align: left;">Romaji</th>
+                                <th style="padding: 1rem; text-align: left;">English</th>
+                            </tr>
+                        </thead>
+                        <tbody id="dictionary-body">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <script src="vocab.js"></script>
+    <script src="script.js"></script>
+</body>
+
+</html>
